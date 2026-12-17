@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart QR Library - St Johns</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:16px;min-height:100vh;background:#0f2a3d url('https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=1600&q=90') center/cover fixed}
+body::after{content:"";position:fixed;inset:0;background:linear-gradient(180deg, rgba(15,42,61,0.10) 0%, rgba(15,42,61,0.28) 100%);z-index:0;pointer-events:none}
+.main{position:relative;z-index:1;max-width:800px;margin:auto;background:rgba(255,255,255,0.97);border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.9)}
+.hero{background:linear-gradient(90deg, rgba(15,42,61,0.92) 0%, rgba(15,118,110,0.88) 55%, rgba(180,83,9,0.88) 100%), url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=1200&q=85') center/cover;padding:26px 22px 22px;text-align:center;color:white}
+.hero h2{margin:0;font-size:30px;letter-spacing:0.5px;color:white;text-shadow:0 2px 10px rgba(0,0,0,0.35)}
+.hero p{margin:8px 0 0;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#fde68a;font-weight:700}
+.hero .tag{display:inline-block;margin-top:12px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.4);padding:6px 14px;border-radius:20px;font-size:12px}
+.bodyPad{padding:20px}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{flex:1;padding:11px;border:none;border-radius:10px;font-weight:600;cursor:pointer;background:#eef0f2;color:#334155}
+.tabs button.active{background:#0f766e;color:white}
+input{width:100%;padding:11px;margin:4px 0 10px;border:1.5px solid #d9d4cc;border-radius:10px;box-sizing:border-box;background:#faf9f7}
+input:focus{outline:none;border-color:#0f766e;background:white}
+label{font-size:13px;font-weight:600;color:#334155}
+button{width:100%;padding:12px;margin:6px 0;border:none;border-radius:10px;font-weight:600;cursor:pointer}
+button:active{transform:scale(0.98)}
+.green{background:#0f766e;color:white}.red{background:#b4232a;color:white}.blue{background:#1e3a5f;color:white}.orange{background:#b45309;color:white}.grey{background:#64748b;color:white}.whatsapp{background:#1f9d5c;color:white}.purple{background:#5b5f97;color:white}
+.tableBox{border:1px solid #e8e2d9;border-radius:12px;overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th{background:#0f2a3d;color:white;padding:12px 8px;font-size:13px;font-weight:600}
+td{padding:12px 8px;border-bottom:1px solid #f1efe9;text-align:center;font-size:13px}
+td:first-child{text-align:left}
+.bookName{font-weight:700;color:#0f2a3d;font-size:14px}.author{font-size:12px;color:#64748b;margin-top:4px}
+.rowName{font-size:12px;font-weight:600;color:#0f766e;background:#ecfdf5;padding:5px 10px;border-radius:20px;display:inline-block;margin-top:2px;border:1px solid #a7f3d0}
+.countTotal{font-weight:700}.countIssued{color:#b4232a;font-weight:700}.countAvail{color:#0f766e;font-weight:700}
+.empty{text-align:center;padding:20px;color:gray}
+.bookCard{border:1px solid #e8e2d9;padding:12px;border-radius:10px;margin:6px 0;font-size:14px;background:#faf9f7}
+.hist{font-size:13px;border-bottom:1px solid #eee;padding:8px 0}
+.fineBox{background:#fef2f2;border:1px solid #e5a0a0;padding:12px;border-radius:10px;margin:10px 0}
+.reminderBox{background:#fffbeb;border:1px solid #e5c87a;padding:12px;border-radius:10px;margin:10px 0}
+.small{width:auto;padding:8px 14px;font-size:12px;border-radius:20px}
+.dash{display:flex;gap:10px;text-align:center;margin:12px 0;flex-wrap:wrap}
+.dash div{flex:1;min-width:110px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+.dash div:nth-child(2){background:#fef2f2;border-color:#fecaca}
+.dash div:nth-child(3){background:#ecfdf5;border-color:#a7f3d0}
+.dash div:nth-child(4){background:#fffbeb;border-color:#fde68a}
+.dash b{font-size:22px;display:block;color:#0f2a3d}
+.barBox{margin:8px 0}.barLabel{font-size:13px;display:flex;justify-content:space-between}
+.bar{height:12px;background:#eef0f2;border-radius:10px;overflow:hidden}.barFill{height:100%;background:#0f766e}
+.addBox{background:#f0fdfa;border:1.5px solid #0f766e;padding:14px;border-radius:14px;margin:12px 0}
+.loginBox{background:#faf9f7;border:1.5px solid #b45309;padding:20px;border-radius:16px;margin:20px 0;text-align:center}
+.profileBox{background:#f0fdf4;border:1px solid #bbf7d0;padding:14px;border-radius:12px;margin:10px 0}
+.topBar{display:flex;justify-content:space-between;align-items:center;background:#0f2a3d;color:white;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:600}
+.linkBtn{background:none;color:#0f766e;text-decoration:underline;padding:5px;font-size:13px}
+@keyframes blinkAnim{0%{background:#fef2f2}50%{background:#fffbeb}100%{background:#fef2f2}}
+.blinkBox{animation:blinkAnim 1.2s infinite;border:2px solid #b4232a !important}
+.alertBanner{background:#b4232a;color:white;padding:13px;border-radius:10px;text-align:center;font-weight:700;font-size:15px;margin:10px 0;display:none}
+h3{color:#0f2a3d}
+</style>
+</head>
+<body>
+<div class="main">
+<div class="hero">
+<h2>📚 Smart QR Library</h2>
+<p>St. Johns College </p>
+<div class="tag">✨ Read • Learn • Grow ✨</div>
+</div>
+<div class="bodyPad">
+
+<div id="loginScreen">
+<div class="loginBox">
+<h3 style="margin:0">🔐 Librarian Login</h3>
+<label style="text-align:left;display:block">Password</label>
+<input id="teacherPass" type="password" placeholder="Enter Password">
+<button class="green" onclick="doLogin()">🔓 Login</button>
+<button class="linkBtn" onclick="showForgot()">❓ Forgot Password?</button>
+
+<div id="forgotBox" style="display:none;background:white;padding:12px;border-radius:10px;margin-top:10px;text-align:left">
+<h4 style="margin:0">🔑 Forgot Password</h4>
+<p style="font-size:13px">Security Question: <b id="showQuestion">What is your college short name</b></p>
+<label>Your Answer</label>
+<input id="forgotAnsInput" placeholder="Type Your Answer Here">
+<button class="blue" onclick="checkForgotAnswer()">✅ Check Answer</button>
+<p id="forgotMsg" style="font-size:12px;color:green"></p>
+<button class="linkBtn" onclick="showForgotAns()">❓ Forgot Answer?</button>
+<div id="forgotAnsBox" style="display:none;background:#fef3c7;padding:12px;border-radius:10px;margin-top:8px">
+<h4 style="margin:0">🔄 Forgot Answer - Set New</h4>
+<p style="font-size:12px;color:gray">Forgot Old Answer? Put New Question + New Answer - Anything You Want!</p>
+<label>New Question - Anything</label>
+<input id="newQuestion" placeholder="Ex: My New Question?">
+<label>New Answer - Anything</label>
+<input id="newAnswer" placeholder="Ex: My New Answer">
+<button class="orange" onclick="setNewQA()">🔒 SET</button>
+<p id="setMsg2" style="font-size:12px;color:green"></p>
+</div>
+<button class="grey" onclick="hideForgot()">Cancel</button>
+</div>
+</div>
+</div>
+
+<div id="appScreen" style="display:none">
+<div class="topBar"><span>👨‍🏫 Welcome Librarian</span><button class="small red" style="width:auto" onclick="doLogout()">Logout</button></div>
+<div id="alertBanner" class="alertBanner">⚠️ RETURN ALERT! Book Due in 3 Minutes! Please Return Soon!</div>
+<div class="tabs">
+<button id="tab1" class="active" onclick="showPage(1)">📖 PAGE 1 - Books</button>
+<button id="tab2" onclick="showPage(2)">🎓 PAGE 2 - Issue / Return</button>
+<button id="tab3" onclick="showPage(3)">👤 Student Profile</button>
+</div>
+
+<div id="page1">
+<input id="searchBook" placeholder="🔍 Search Book Name / Author Name / Row..." oninput="renderPage1()">
+<h3>📊 Admin Dashboard</h3>
+<div class="dash">
+<div><b id="dTotal">0</b>Total Books</div>
+<div><b id="dIssued" style="color:#b4232a">0</b>Issued</div>
+<div><b id="dAvail" style="color:#0f766e">0</b>Available</div>
+<div><b id="dFineTotal">₹0</b>Total Fine</div>
+</div>
+<div class="tableBox">
+<table><thead><tr><th>Book Name / Author</th><th>Row</th><th>Total</th><th>Issued</th><th>Available</th><th>Action</th></tr></thead>
+<tbody id="bookTable"></tbody></table>
+</div>
+<div class="addBox">
+<h3 style="margin:0 0 8px 0">➕ Add New Book</h3>
+<label>Book Name</label><input id="newBName" placeholder="Ex: DBMS">
+<label>Author Name</label><input id="newAuthor" placeholder="Ex: Korth">
+<label>Row Name</label><input id="newRow" placeholder="Ex: Row 1 - DBMS">
+<label>How Many Copies?</label><input id="newQty" type="number" value="1" min="1">
+<button class="blue" onclick="addNewBook()">➕ Add Book to Library</button>
+</div>
+<div id="chartBox"></div>
+</div>
+
+<div id="page2" style="display:none">
+<label>Student Name</label><input id="sname" placeholder="Student Name">
+<label>Student ID / Roll No</label><input id="roll" placeholder="Roll No">
+<label>Student WhatsApp Number</label><input id="phone" type="tel" maxlength="10" placeholder="10 digit mobile number">
+<label>Book Name</label><input id="bname" placeholder="Book Name">
+<label>Due Time (Auto - 5 Minutes)</label><input id="due" type="datetime-local" readonly>
+<button class="green" onclick="issueBook()">✓ Issue Book</button>
+<button class="red" onclick="returnBook()">↩ Return Book</button>
+<h3>📲 WhatsApp Reminders</h3><div id="reminderList"></div>
+<h3>👨‍🏫 Teacher - Auto Filter</h3>
+<input id="tSearch" placeholder="Roll / Name / Book Search" oninput="renderIssued()">
+<button class="small blue" onclick="filterToday()">Today Due</button>
+<button class="small orange" onclick="filterDue2()">Due in 3 Min</button>
+<button class="small grey" onclick="clearTeacher()">Clear</button>
+<div id="issuedList"></div>
+<h3>⚠️ Fine Details (₹10 per min late)</h3><div id="fineList"></div>
+<h3>📜 History</h3><div id="historyList"></div>
+</div>
+
+<div id="page3" style="display:none">
+<h3>👤 Student Profile</h3>
+<label>Search - Roll No / Book Name / Author</label>
+<input id="profileSearch" placeholder="Ex: 101 / DBMS / Korth" oninput="renderStudentList()">
+<input type="hidden" id="profileRoll">
+<div id="studentList"></div>
+<div id="profileBox"></div>
+</div>
+<div id="msg"></div>
+</div>
+</div>
+</div>
+
+<script>
+let allBooks=JSON.parse(localStorage.getItem("smart_books")||"null");
+if(!allBooks){
+allBooks=[
+{id:"101",name:"DBMS",author:"Korth",row:"Row 1 - DBMS"},
+{id:"102",name:"DBMS",author:"Korth",row:"Row 1 - DBMS"},
+{id:"103",name:"Java Programming",author:"Herbert Schildt",row:"Row 2 - Java"},
+{id:"104",name:"Java Programming",author:"Herbert Schildt",row:"Row 2 - Java"},
+{id:"105",name:"Python",author:"Guido Van",row:"Row 3 - Python"},
+{id:"106",name:"Python",author:"Guido Van",row:"Row 3 - Python"},
+{id:"107",name:"C Programming",author:"Dennis Ritchie",row:"Row 4 - C Language"},
+{id:"108",name:"Data Structures",author:"Mark Allen",row:"Row 5 - DS"}
+];
+localStorage.setItem("smart_books",JSON.stringify(allBooks));
+}
+let issued=JSON.parse(localStorage.getItem("smart_issued")||"[]");
+let history=JSON.parse(localStorage.getItem("smart_history")||"[]");
+let teacherFilter="";
+let savedPass=localStorage.getItem("sir_pass")||"sjcet123";
+let savedQuestion=localStorage.getItem("sir_question")||"What is your college short name";
+let savedAnswer=localStorage.getItem("sir_answer")||"";
+let alertedIds=new Set();
+function saveAll(){localStorage.setItem("smart_books",JSON.stringify(allBooks));localStorage.setItem("smart_issued",JSON.stringify(issued));localStorage.setItem("smart_history",JSON.stringify(history));}
+function updateQuestionDisplay(){document.getElementById("showQuestion").innerText=savedQuestion;}
+updateQuestionDisplay();
+function doLogin(){
+let pass=document.getElementById("teacherPass").value;
+if(pass!=savedPass){alert("Wrong Password!");return;}
+document.getElementById("loginScreen").style.display="none";
+document.getElementById("appScreen").style.display="block";
+renderPage1();renderPage2();checkAutoAlert();
+}
+function doLogout(){
+document.getElementById("loginScreen").style.display="block";
+document.getElementById("appScreen").style.display="none";
+document.getElementById("teacherPass").value="";
+}
+function showForgot(){document.getElementById("forgotBox").style.display="block";updateQuestionDisplay();}
+function hideForgot(){
+document.getElementById("forgotBox").style.display="none";
+document.getElementById("forgotAnsBox").style.display="none";
+}
+function checkForgotAnswer(){
+let ans=document.getElementById("forgotAnsInput").value.trim();
+if(!ans){alert("Please Type Your Answer!");return;}
+if(!savedAnswer){
+savedAnswer=ans;
+localStorage.setItem("sir_answer",ans);
+document.getElementById("forgotMsg").innerText="✅ Answer Saved! Now you can use this answer next time!";
+alert("✅ Answer Saved! Your Answer for '"+savedQuestion+"' is: "+ans);
+return;
+}
+if(ans.toLowerCase()==savedAnswer.toLowerCase()){
+document.getElementById("forgotMsg").innerText="✅ Correct Answer! Your Password is: sjcet123 - Please Login!";
+alert("✅ Correct Answer!\nYour Password is: sjcet123\nPlease Login with that Password!");
+document.getElementById("teacherPass").value="sjcet123";
+}else{
+alert("❌ Wrong Answer! If you forgot answer, click Forgot Answer below!");
+}
+}
+function showForgotAns(){document.getElementById("forgotAnsBox").style.display="block";}
+function setNewQA(){
+let nq=document.getElementById("newQuestion").value.trim();
+let na=document.getElementById("newAnswer").value.trim();
+if(!nq||!na){alert("Please Enter New Question + New Answer!");return;}
+savedQuestion=nq;savedAnswer=na;
+localStorage.setItem("sir_question",nq);
+localStorage.setItem("sir_answer",na);
+updateQuestionDisplay();
+document.getElementById("setMsg2").innerText="✅ SET Done! New Question will now display in Forgot Password!";
+alert("✅ SET Done!\nNew Question: "+nq+"\nNew Answer: "+na+"\n\nNow in Forgot Password, this New Question will display, and Sir will type this New Answer there!");
+document.getElementById("forgotAnsInput").value="";
+document.getElementById("newQuestion").value="";document.getElementById("newAnswer").value="";
+}
+function renderStudentList(){
+let q=document.getElementById("profileSearch").value.toLowerCase().trim();
+let students={};
+history.forEach(h=>{
+if(!students[h.roll]) students[h.roll]={roll:h.roll,books:[]};
+if(h.type=="ISSUED"&&!students[h.roll].books.includes(h.bname)) students[h.roll].books.push(h.bname);
+});
+issued.forEach(b=>{
+if(!students[b.roll]) students[b.roll]={roll:b.roll,books:[]};
+if(!students[b.roll].books.includes(b.bname)) students[b.roll].books.push(b.bname);
+});
+let list=Object.values(students).filter(s=>{
+let authorText=s.books.map(bname=>{let bk=allBooks.find(x=>x.name.toLowerCase()==bname.toLowerCase());return bk?bk.author.toLowerCase():"";}).join(" ");
+return !q||s.roll.toLowerCase().includes(q)||s.books.join(" ").toLowerCase().includes(q)||authorText.includes(q);
+});
+if(list.length==0){document.getElementById("studentList").innerHTML=`<p style="color:gray;text-align:center">No Students Found</p>`;return;}
+document.getElementById("studentList").innerHTML=`<h4>Students List (${list.length}) - Click to View Profile</h4>`+list.map(s=>`<div class="bookCard" style="cursor:pointer" onclick="openProfile('${s.roll}')"><b>Roll No: ${s.roll}</b><br>Books: ${s.books.join(", ")||"No Books"}<br><span style="color:#2563eb;font-size:12px">👉 Click to View Full Profile</span></div>`).join("");
+}
+function openProfile(roll){document.getElementById("profileRoll").value=roll;showProfile();}
+function showProfile(){
+let roll=document.getElementById("profileRoll").value.trim();
+if(!roll){alert("Please Select a Student from List!");return;}
+let myIssued=issued.filter(b=>b.roll==roll);
+let myHist=history.filter(h=>h.roll==roll);
+let myReturned=myHist.filter(h=>h.type=="RETURNED");
+let totalTaken=myHist.filter(h=>h.type=="ISSUED").length;
+let totalFinePaid=myReturned.reduce((s,h)=>s+(h.fineAmount||0),0);
+let currentFine=myIssued.reduce((s,b)=>s+fineAmount(b),0);
+let html=`<div class="profileBox"><h3 style="margin:0">👤 Roll No: ${roll}</h3>
+<div class="dash"><div><b>${totalTaken}</b>Total Books Taken</div><div><b style="color:#dc2626">${myIssued.length}</b>Currently With Student</div><div><b>${myReturned.length}</b>Returned</div><div><b>₹${totalFinePaid}</b>Fine Paid</div><div><b style="color:#dc2626">₹${currentFine}</b>Current Fine</div></div>
+<h4>📚 Currently With Student:</h4>`;
+if(myIssued.length==0) html+=`<p style="color:gray">No Books Currently ✅</p>`;
+myIssued.forEach(b=>{let bk=allBooks.find(x=>x.id==b.bid);html+=`<div class="bookCard"><b>${b.bname}</b> - Due: ${formatDue(b.due)}<br><span style="color:#0f766e;font-weight:bold">📍 Row: ${bk?bk.row:"-"}</span><br>${isFine(b)?'<b style="color:red">Fine ₹'+fineAmount(b)+'</b>':'<span style="color:green">No Fine</span>'}</div>`;});
+html+=`<h4>📜 History:</h4>`;
+if(myHist.length==0) html+=`<p style="color:gray">No History</p>`;
+myHist.slice(0,10).forEach(h=>{html+=`<div class="hist"><b>${h.type}</b> - ${h.bname} - Due: ${formatDue(h.due)} - ${h.time} ${h.type=="RETURNED"?" | Fine ₹"+(h.fineAmount||0):""}</div>`;});
+html+=`</div>`;
+document.getElementById("profileBox").innerHTML=html;
+}
+function formatDue(due){try{let d=new Date(due);if(isNaN(d)) return due;return d.toLocaleString();}catch(e){return due;}}
+function minutesLeft(rec){let due=new Date(rec.due);let now=new Date();return Math.floor((due-now)/60000);}
+function secondsLeft(rec){let due=new Date(rec.due);let now=new Date();return Math.floor((due-now)/1000);}
+function overdueMinutes(rec){let due=new Date(rec.due);let now=new Date();if(now<=due) return 0;return Math.ceil((now-due)/60000);}
+function fineAmount(rec){return overdueMinutes(rec)*10;}
+function cleanPhone(phone){let p=String(phone||"").replace(/\D/g,"");if(p.length===10)return "91"+p;if(p.length===12&&p.startsWith("91"))return p;return "";}
+function sendWhatsApp(phone,message){let n=cleanPhone(phone);if(!n){alert("Valid 10 digit number not available!");return;}window.open("https://wa.me/"+n+"?text="+encodeURIComponent(message),"_blank");}
+function issueMessage(rec){return `Hello ${rec.sname},\n\nYour book has been successfully issued from SJCET Library.\n\n📚 Book Name: ${rec.bname}\n📅 Issue Date: ${rec.issue}\n📅 Return Date: ${formatDue(rec.due)}\n\nThank you!\nSJCET Library`;}
+function reminderMessage(rec){return `Dear ${rec.sname},\n\nThis is a reminder to return your library book.\n\n📚 Book: ${rec.bname}\n📅 Due Date: ${formatDue(rec.due)}\n\nPlease return the book on or before the due date.\n\nSJCET Library`;}
+function fineMessage(rec){return `Hello ${rec.sname},\n\nYour book is overdue.\nBook: ${rec.bname}\nDue: ${formatDue(rec.due)}\nOverdue Minutes: ${overdueMinutes(rec)}\nFine: Rs. ${fineAmount(rec)}\n\nThank you, SJCET Library`;}
+function returnMessage(rec,amount){return `Hello ${rec.sname},\n\nYour book has been successfully returned to SJCET Library.\n\n📚 Book: ${rec.bname}\n✅ Return Status: Completed\n${amount>0?`💰 Fine Paid: Rs. ${amount}\n`:""}\nThank you!\nSJCET Library`;}
+function showPage(n){
+document.getElementById("page1").style.display=n==1?"block":"none";
+document.getElementById("page2").style.display=n==2?"block":"none";
+document.getElementById("page3").style.display=n==3?"block":"none";
+document.getElementById("tab1").className=n==1?"active":"";
+document.getElementById("tab2").className=n==2?"active":"";
+document.getElementById("tab3").className=n==3?"active":"";
+if(n==1)renderPage1();if(n==2)renderPage2();if(n==3)renderStudentList();
+}
+function getBookStatus(id){return issued.find(x=>x.bid==id)||null;}
+function addNewBook(){
+let name=document.getElementById("newBName").value.trim();
+let author=document.getElementById("newAuthor").value.trim()||"-";
+let row=document.getElementById("newRow").value.trim()||"Row - New";
+let qty=parseInt(document.getElementById("newQty").value)||1;
+if(!name){alert("Please Enter Book Name!");return;}
+let maxId=Math.max(...allBooks.map(b=>parseInt(b.id)||0),100);
+for(let i=1;i<=qty;i++){maxId++;allBooks.push({id:String(maxId),name:name,author:author,row:row});}
+saveAll();alert(qty+" Copies Added Successfully ✅");
+document.getElementById("newBName").value="";document.getElementById("newAuthor").value="";document.getElementById("newRow").value="";document.getElementById("newQty").value=1;
+renderPage1();
+}
+function renderDashboard(){
+let total=allBooks.length, iss=issued.length, av=total-iss;
+document.getElementById("dTotal").innerText=total;
+document.getElementById("dIssued").innerText=iss;
+document.getElementById("dAvail").innerText=av;
+document.getElementById("dFineTotal").innerText="₹"+issued.reduce((s,b)=>s+fineAmount(b),0);
+let counts={};
+history.filter(h=>h.type=="ISSUED").forEach(h=>{counts[h.bname]=(counts[h.bname]||0)+1;});
+let sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+let maxV=Math.max(...sorted.map(x=>x[1]),1);
+let html="<h3>🔥 Most Issued Books - Chart</h3>";
+if(sorted.length==0) html+="<p style='color:gray'>No Issue History Yet</p>";
+sorted.forEach(([name,c])=>{let pct=Math.round(c/maxV*100);html+=`<div class="barBox"><div class="barLabel"><span>${name}</span><b>${c} times</b></div><div class="bar"><div class="barFill" style="width:${pct}%"></div></div></div>`;});
+document.getElementById("chartBox").innerHTML=html;
+}
+function renderPage1(){
+renderDashboard();
+let q=document.getElementById("searchBook").value.toLowerCase().trim();
+let groups={};
+allBooks.forEach(b=>{
+let key=b.name.toLowerCase().trim();
+if(!groups[key]) groups[key]={name:b.name,author:b.author,row:b.row||"-",total:0,issued:0,available:0};
+groups[key].total++;
+if(getBookStatus(b.id)) groups[key].issued++; else groups[key].available++;
+});
+let filtered=Object.values(groups).filter(b=>b.name.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)||b.row.toLowerCase().includes(q));
+let html="";
+if(filtered.length==0) html=`<tr><td colspan="6" class="empty">No Books Found</td></tr>`;
+else filtered.forEach(b=>{html+=`<tr><td><div class="bookName">${b.name}</div><div class="author">Author: ${b.author}</div></td><td><span class="rowName">${b.row}</span></td><td class="countTotal">${b.total}</td><td class="countIssued">${b.issued}</td><td class="countAvail">${b.available}</td><td>${b.available>0?`<button class="small green" onclick="goIssue('${b.name}')">Issue</button>`:`<span style="color:red;font-weight:bold">No Stock</span>`}</td></tr>`;});
+document.getElementById("bookTable").innerHTML=html;
+}
+function goIssue(bname){showPage(2);document.getElementById("bname").value=bname;window.scrollTo(0,0);}
+function renderPage2(){
+let d=new Date();d.setMinutes(d.getMinutes()+5);
+let localDate=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+document.getElementById("due").value=localDate;
+renderIssued();renderFine();renderHistory();renderReminders();renderPage1();
+}
+function issueBook(){
+let sname=document.getElementById("sname").value.trim();
+let roll=document.getElementById("roll").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let bname=document.getElementById("bname").value.trim();
+let due=document.getElementById("due").value;
+if(!sname||!roll||!phone||!bname){alert("Please fill all details!");return;}
+if(!cleanPhone(phone)){alert("Please Enter Valid 10 Digit Number!");return;}
+if(issued.filter(b=>b.roll==roll).length>=2){alert("Maximum 2 Books Only!");return;}
+if(issued.find(b=>b.roll==roll&&b.bname.toLowerCase()==bname.toLowerCase())){alert("This student has already issued this book!");return;}
+let book=allBooks.find(b=>b.name.toLowerCase()==bname.toLowerCase()&&!issued.some(i=>i.bid==b.id));
+if(!book){alert("Book not available!");return;}
+let rec={sname,roll,phone,bname:book.name,bid:book.id,due,issue:new Date().toLocaleString()};
+issued.push(rec);history.unshift({type:"ISSUED",...rec,time:new Date().toLocaleString()});saveAll();
+document.getElementById("msg").innerHTML=`<div style="background:#d1fae5;padding:12px;border-radius:10px"><b>✅ ISSUE COMPLETED</b><br>Book: ${book.name}<br>Roll No: ${roll} - Due: ${formatDue(due)}</div>`;
+renderPage2();sendWhatsApp(phone,issueMessage(rec));
+}
+function returnBook(){
+let roll=document.getElementById("roll").value.trim();
+let bname=document.getElementById("bname").value.trim();
+if(!roll||!bname){alert("Please Enter Roll No and Book Name!");return;}
+let f=issued.find(b=>b.roll==roll&&b.bname.toLowerCase()==bname.toLowerCase());
+if(!f){alert("Book Not Found!");return;}
+let finalFine=fineAmount(f);
+issued=issued.filter(b=>b!==f);
+history.unshift({type:"RETURNED",...f,fineAmount:finalFine,overdueMinutes:overdueMinutes(f),time:new Date().toLocaleString()});
+saveAll();
+document.getElementById("msg").innerHTML=`<div style="background:#d1fae5;padding:12px;border-radius:10px"><b>↩ RETURN COMPLETED</b><br>${f.bname} - Roll No: ${f.roll}<br>Final Fine: ₹${finalFine}</div>`;
+renderPage2();
+if(f.phone) sendWhatsApp(f.phone,returnMessage(f,finalFine));
+}
+function checkAutoAlert(){
+let dueSoon=issued.filter(b=>{let left=secondsLeft(b);return left<=180 && left>0;});
+let late=issued.filter(b=>fineAmount(b)>0);
+let banner=document.getElementById("alertBanner");
+if(dueSoon.length>0 || late.length>0){
+banner.style.display="block";
+banner.innerText=dueSoon.length>0?`⚠️ RETURN ALERT! ${dueSoon[0].bname} - Roll ${dueSoon[0].roll} - Due in ${Math.ceil(secondsLeft(dueSoon[0])/60)} Min!`:`⚠️ LATE! ${late[0].bname} - Roll ${late[0].roll} - Fine ₹${fineAmount(late[0])}!`;
+dueSoon.forEach(b=>{
+let key=b.roll+"_"+b.bid;
+if(!alertedIds.has(key)){
+alertedIds.add(key);
+alert(`⚠️ RETURN ALERT!\n\nRoll: ${b.roll}\nBook: ${b.bname}\nDue in 3 Minutes!\nDue: ${formatDue(b.due)}\n\nPlease Return Soon!`);
+if(confirm("Send WhatsApp Reminder to "+b.sname+"?")) sendWhatsApp(b.phone, reminderMessage(b));
+}
+});
+}else{ banner.style.display="none"; }
+}
+function renderReminders(){
+let dueSoon=issued.filter(b=>{let left=secondsLeft(b);return left<=180 && left>0;});
+let late=issued.filter(b=>fineAmount(b)>0);
+let html="";
+dueSoon.forEach(b=>{html+=`<div class="reminderBox blinkBox"><b>⏰ ⚠️ Due in ${Math.ceil(secondsLeft(b)/60)} Min - RETURN ALERT!</b><br>Roll No: ${b.roll} - ${b.sname} - ${b.bname}<br>Due: ${formatDue(b.due)}<br><button class="whatsapp" onclick="sendDueReminder('${b.roll}','${b.bid}')">📲 Send Due Reminder</button></div>`;});
+late.forEach(b=>{html+=`<div class="fineBox blinkBox"><b>⚠️ Late: Roll No ${b.roll}</b><br>${b.bname} - Overdue: ${overdueMinutes(b)} min - Fine: ₹${fineAmount(b)}<br><button class="whatsapp" onclick="sendLateMessage('${b.roll}','${b.bid}')">📲 Send Late Fine Message</button></div>`;});
+if(!html) html='<p style="color:gray;text-align:center">No pending reminders ✅</p>';
+document.getElementById("reminderList").innerHTML=html;
+}
+function getRecord(roll,bid){return issued.find(b=>b.roll==roll&&b.bid==bid);}
+function sendDueReminder(roll,bid){let rec=getRecord(roll,bid);if(rec)sendWhatsApp(rec.phone,reminderMessage(rec));}
+function sendLateMessage(roll,bid){let rec=getRecord(roll,bid);if(rec)sendWhatsApp(rec.phone,fineMessage(rec));}
+function isFine(rec){return fineAmount(rec)>0;}
+function renderFine(){
+let fines=issued.filter(isFine);
+if(fines.length==0){document.getElementById("fineList").innerHTML='<p style="color:gray;text-align:center">No Fine Records ✅</p>';return;}
+document.getElementById("fineList").innerHTML=fines.map(b=>`<div class="fineBox"><b>⚠️ Roll No: ${b.roll}</b><br>${b.bname} - Due: ${formatDue(b.due)}<br>Overdue: ${overdueMinutes(b)} min<br><b>Fine: ₹${fineAmount(b)}</b></div>`).join("");
+}
+function renderIssued(){
+let s=document.getElementById("tSearch").value.toLowerCase();
+let list=issued.filter(b=>{
+let search=!s||b.roll.toLowerCase().includes(s)||b.bname.toLowerCase().includes(s);
+let filter=true;
+if(teacherFilter=="today"){filter=minutesLeft(b)>=0;}
+if(teacherFilter=="due2"){let left=secondsLeft(b);filter=left<=180 && left>0;}
+return search&&filter;
+});
+if(list.length==0){document.getElementById("issuedList").innerHTML='<p style="color:gray;text-align:center">No Records</p>';return;}
+document.getElementById("issuedList").innerHTML=list.map(b=>{let bk=allBooks.find(x=>x.id==b.bid);return `<div class="bookCard"><b>${b.bname}</b><br>Roll No: ${b.roll}<br>📍 Row: ${bk?bk.row:"-"}<br>Due: ${formatDue(b.due)} - Left: ${Math.ceil(secondsLeft(b)/60)} min<br>${isFine(b)?'<b style="color:red">Fine ₹'+fineAmount(b)+'</b>':'<span style="color:green">No Fine</span>'}</div>`;}).join("");
+}
+function renderHistory(){
+if(history.length==0){document.getElementById("historyList").innerHTML='<p style="color:gray;text-align:center">No History</p>';return;}
+document.getElementById("historyList").innerHTML=history.slice(0,20).map(h=>`<div class="hist"><b>${h.type}</b> - ${h.bname}<br>Roll No: ${h.roll}<br><small>${h.time} | Due: ${formatDue(h.due)}${h.type=="RETURNED"?" | Fine: ₹"+(h.fineAmount||0):""}</small></div>`).join("");
+}
+function filterToday(){teacherFilter="today";renderIssued();}
+function filterDue2(){teacherFilter="due2";renderIssued();}
+function clearTeacher(){teacherFilter="";document.getElementById("tSearch").value="";renderIssued();}
+setInterval(function(){
+if(document.getElementById("appScreen").style.display=="block"){
+renderReminders();checkAutoAlert();renderPage1();
+}
+},10000);
+renderPage1();renderPage2();
+</script>
+</body>
+</html>
